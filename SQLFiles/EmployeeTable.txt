@@ -1,0 +1,192 @@
+CREATE TABLE dbo.Employee
+(
+    EmployeeId INT IDENTITY(1,1) PRIMARY KEY,    
+    FirstName NVARCHAR(50) NOT NULL,    LastName  NVARCHAR(50) NOT NULL,    
+    Email     NVARCHAR(100) NOT NULL UNIQUE,
+    Phone     NVARCHAR(20)  NULL,
+    Department NVARCHAR(50) NOT NULL,
+    JobTitle   NVARCHAR(50) NOT NULL,
+    Salary     DECIMAL(18,2) NOT NULL CHECK (Salary >= 0),
+    DateOfBirth DATE NULL,
+    HireDate    DATE NOT NULL DEFAULT GETDATE(),
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    UpdatedAt DATETIME2 NULL
+);
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+INSERT INTO dbo.Employee
+(FirstName, LastName, Email, Phone, Department, JobTitle, Salary, DateOfBirth)
+VALUES
+('John', 'Doe', 'john.doe@company.com', '9000000001', 'IT', 'Software Engineer', 75000, '1995-08-24'),
+('Jane', 'Smith', 'jane.smith@company.com', '9000000002', 'HR', 'HR Manager', 82000, '1990-03-15'),
+('Michael', 'Brown', 'michael.brown@company.com', '9000000003', 'Finance', 'Financial Analyst', 78000, '1988-11-02'),
+('Emily', 'Johnson', 'emily.johnson@company.com', '9000000004', 'Marketing', 'Marketing Specialist', 68000, '1992-07-18'),
+('David', 'Wilson', 'david.wilson@company.com', '9000000005', 'IT', 'Senior Developer', 95000, '1987-01-10'),
+('Sarah', 'Taylor', 'sarah.taylor@company.com', '9000000006', 'Sales', 'Sales Executive', 70000, '1993-05-22'),
+('Daniel', 'Anderson', 'daniel.anderson@company.com', '9000000007', 'IT', 'QA Engineer', 65000, '1996-09-09'),
+('Olivia', 'Thomas', 'olivia.thomas@company.com', '9000000008', 'Operations', 'Operations Manager', 88000, '1989-12-30'),
+('James', 'Moore', 'james.moore@company.com', '9000000009', 'Support', 'Customer Support Lead', 62000, '1994-02-14'),
+('Sophia', 'Martin', 'sophia.martin@company.com', '9000000010', 'Finance', 'Accountant', 72000, '1991-06-05'),
+
+('William', 'Jackson', 'william.jackson@company.com', '9000000011', 'IT', 'DevOps Engineer', 90000, '1986-10-27'),
+('Ava', 'White', 'ava.white@company.com', '9000000012', 'HR', 'HR Executive', 60000, '1995-04-19'),
+('Benjamin', 'Harris', 'benjamin.harris@company.com', '9000000013', 'Sales', 'Sales Manager', 85000, '1985-08-08'),
+('Mia', 'Clark', 'mia.clark@company.com', '9000000014', 'Marketing', 'Content Strategist', 67000, '1993-11-11'),
+('Ethan', 'Lewis', 'ethan.lewis@company.com', '9000000015', 'IT', 'Backend Developer', 80000, '1992-01-25'),
+('Charlotte', 'Walker', 'charlotte.walker@company.com', '9000000016', 'Support', 'Support Analyst', 58000, '1997-03-03'),
+('Alexander', 'Hall', 'alexander.hall@company.com', '9000000017', 'Operations', 'Process Analyst', 74000, '1990-09-16'),
+('Amelia', 'Allen', 'amelia.allen@company.com', '9000000018', 'Finance', 'Payroll Specialist', 69000, '1994-12-01'),
+('Henry', 'Young', 'henry.young@company.com', '9000000019', 'IT', 'Tech Lead', 105000, '1984-06-21'),
+('Isabella', 'King', 'isabella.king@company.com', '9000000020', 'Sales', 'Account Manager', 73000, '1991-10-12');
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+CREATE OR ALTER PROCEDURE dbo.sp_Employee_Insert
+(
+    @FirstName     NVARCHAR(50),
+    @LastName      NVARCHAR(50),
+    @Email         NVARCHAR(100),
+    @Phone         NVARCHAR(20) = NULL,
+    @Department    NVARCHAR(50),
+    @JobTitle      NVARCHAR(50),
+    @Salary        DECIMAL(18,2),
+    @DateOfBirth   DATE = NULL
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        INSERT INTO dbo.Employee
+        (
+            FirstName, LastName, Email, Phone,
+            Department, JobTitle, Salary, DateOfBirth
+        )
+        VALUES
+        (
+            @FirstName, @LastName, @Email, @Phone,
+            @Department, @JobTitle, @Salary, @DateOfBirth
+        );
+
+        SELECT SCOPE_IDENTITY() AS EmployeeId;
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END;
+GO
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------CREATE OR ALTER PROCEDURE dbo.sp_Employee_Update
+(
+    @EmployeeId    INT,
+    @FirstName     NVARCHAR(50),
+    @LastName      NVARCHAR(50),
+    @Email         NVARCHAR(100),
+    @Phone         NVARCHAR(20) = NULL,
+    @Department    NVARCHAR(50),
+    @JobTitle      NVARCHAR(50),
+    @Salary        DECIMAL(18,2),
+    @DateOfBirth   DATE = NULL,
+    @IsActive      BIT
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        IF NOT EXISTS (SELECT 1 FROM dbo.Employee WHERE EmployeeId = @EmployeeId)
+        BEGIN
+             THROW 50001, 'Employee not found.', 1
+        END
+
+        UPDATE dbo.Employee
+        SET
+            FirstName   = @FirstName,
+            LastName    = @LastName,
+            Email       = @Email,
+            Phone       = @Phone,
+            Department  = @Department,
+            JobTitle    = @JobTitle,
+            Salary      = @Salary,
+            DateOfBirth = @DateOfBirth,
+            IsActive    = @IsActive
+        WHERE EmployeeId = @EmployeeId;
+
+        SELECT 'Employee updated successfully' AS Message;
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END;
+GO
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+CREATE OR ALTER PROCEDURE dbo.sp_Employee_Delete
+(
+    @EmployeeId INT
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        IF NOT EXISTS (SELECT 1 FROM dbo.Employee WHERE EmployeeId = @EmployeeId)
+        BEGIN
+            SELECT  'Employee not found' AS MESSAGE;
+        END
+
+        UPDATE dbo.Employee
+        SET IsActive = 0
+        WHERE EmployeeId = @EmployeeId;
+
+        SELECT 'Employee deleted successfully' AS Message;
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END;
+GO
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+
+CREATE OR ALTER PROCEDURE dbo.sp_Employee_GetById
+(
+    @EmployeeId INT
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        SELECT *
+        FROM dbo.Employee
+        WHERE EmployeeId = @EmployeeId;
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END;
+GO
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+CREATE OR ALTER PROCEDURE dbo.sp_Employee_GetAll
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        SELECT *
+        FROM dbo.Employee
+        WHERE IsActive = 1
+        ORDER BY EmployeeId DESC;
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END;
+GO
+
+
+
