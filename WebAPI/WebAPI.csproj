@@ -16,7 +16,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\WebAPI.DataAccessLayer\WebAPI.DataAccessLayer.csproj" />
     <ProjectReference Include="..\WebAPI.BusinessLogic\WebAPI.BusinessLogicLayer.csproj" />
   </ItemGroup>
 
