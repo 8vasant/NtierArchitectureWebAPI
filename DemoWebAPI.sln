@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebAPI.BusinessLogicLayer",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebAPI.DataAccessLayer", "WebAPI.DataAccessLayer\WebAPI.DataAccessLayer.csproj", "{23D6E9C5-51BA-9BA1-4A9C-BB905C969C58}"
 EndProject
+Project("{00D1A9C2-B5F0-4AF3-8072-F6C62B433612}") = "WebAPI.Database", "WebAPI.Database\WebAPI.Database.sqlproj", "{3D9BA93A-2E97-4A36-9C54-BF2B07DAE2C3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -35,6 +37,12 @@ Global
 		{23D6E9C5-51BA-9BA1-4A9C-BB905C969C58}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{23D6E9C5-51BA-9BA1-4A9C-BB905C969C58}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{23D6E9C5-51BA-9BA1-4A9C-BB905C969C58}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3D9BA93A-2E97-4A36-9C54-BF2B07DAE2C3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3D9BA93A-2E97-4A36-9C54-BF2B07DAE2C3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3D9BA93A-2E97-4A36-9C54-BF2B07DAE2C3}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{3D9BA93A-2E97-4A36-9C54-BF2B07DAE2C3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3D9BA93A-2E97-4A36-9C54-BF2B07DAE2C3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3D9BA93A-2E97-4A36-9C54-BF2B07DAE2C3}.Release|Any CPU.Deploy.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -44,6 +52,7 @@ Global
 		{C310CFB6-39EA-1B43-1A24-68C00016E0DE} = {3B6352A2-042C-4F54-9DA7-E63591F3C1A0}
 		{C13ACCFC-D380-F93C-60CC-DEAF1B1CE74D} = {3B6352A2-042C-4F54-9DA7-E63591F3C1A0}
 		{23D6E9C5-51BA-9BA1-4A9C-BB905C969C58} = {3B6352A2-042C-4F54-9DA7-E63591F3C1A0}
+		{3D9BA93A-2E97-4A36-9C54-BF2B07DAE2C3} = {3B6352A2-042C-4F54-9DA7-E63591F3C1A0}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {B7BB4BBF-DF4A-462C-BD8D-B0BEA0FE1D5B}

@@ -1,12 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using WebAPI.BusinessLogicLayer.Interfaces;
 using WebAPI.DataAccessLayer.Entities;
 
 namespace WebAPI.Controllers
 {
+ //   [Authorize]
     [Route("api/[controller]")]
     [ApiController]
-
     public class EmployeeController : ControllerBase
     {
         private readonly IEmployeeService _employeeService;
