@@ -61,9 +61,13 @@ builder.Services.AddControllers();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-//1.Add Application Insights Services
+// 1. Get the string from the configuration (which now includes Key Vault)
+var aiConnectionString = builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"];
+
+// 2. Add the services and explicitly pass the string
 builder.Services.AddApplicationInsightsTelemetry(options =>
 {
+    options.ConnectionString = aiConnectionString; // <--- ADD THIS LINE
     options.EnableAdaptiveSampling = true;
 });
 // Logging dont use this
