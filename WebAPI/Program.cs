@@ -27,17 +27,6 @@ catch (Exception ex)
 {
     Console.WriteLine($"Error connecting to Key Vault: {ex.Message}");
 }
-// **TEMPORARY DEBUGGING CODE**
-var connectionString = builder.Configuration["ApplicationInsights:ConnectionString"];
-if (string.IsNullOrEmpty(connectionString))
-{
-    Console.WriteLine("CRITICAL: AI Connection string is NULL or EMPTY.");
-}
-else
-{
-    Console.WriteLine($"DEBUG: AI Connection String Read: {connectionString.Substring(0, 30)}...");
-}
-// **END TEMPORARY DEBUGGING CODE**
 // Define the CORS Policy
 builder.Services.AddCors(options =>
 {
@@ -62,12 +51,22 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 // 1. Get the string from the configuration (which now includes Key Vault)
-var aiConnectionString = builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"];
+// **TEMPORARY DEBUGGING CODE**
+var connectionString = builder.Configuration["ApplicationInsights:ConnectionString"];
+if (string.IsNullOrEmpty(connectionString))
+{
+    Console.WriteLine("CRITICAL: AI Connection string is NULL or EMPTY.");
+}
+else
+{
+    Console.WriteLine($"DEBUG: AI Connection String Read: {connectionString.Substring(0, 30)}...");
+}
+// **END TEMPORARY DEBUGGING CODE**
 
 // 2. Add the services and explicitly pass the string
 builder.Services.AddApplicationInsightsTelemetry(options =>
 {
-    options.ConnectionString = aiConnectionString; // <--- ADD THIS LINE
+    options.ConnectionString = connectionString; // <--- ADD THIS LINE
     options.EnableAdaptiveSampling = true;
 });
 // Logging dont use this
