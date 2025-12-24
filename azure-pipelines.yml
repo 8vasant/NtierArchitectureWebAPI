@@ -1,0 +1,52 @@
+# 1. Runtime Parameters for Branch Selection & Optional DB
+parameters:
+- name: deployDb
+  displayName: "Deploy Database Changes?"
+  type: boolean
+  default: false
+
+trigger: none # Set to none to allow manual branch selection on 'Run'
+
+pool:
+  vmImage: 'windows-latest'
+
+variables:
+  # Replace these with your actual names
+  azureServiceConnection: 'YourServiceConnectionName'
+  webAppName: 'personaldevservervd-app'
+  sqlServerName: 'personaldevservervd.database.windows.net'
+  databaseName: 'db-webapi-dev'
+
+stages:
+# --- STAGE 1: BUILD ---
+- stage: Build
+  jobs:
+  - job: BuildJob
+    steps:
+    # Build Web API
+    - task: DotNetCoreCLI@2
+      displayName: 'Build & Publish Web API'
+      inputs:
+        command: 'publish'
+        publishWebProjects: true
+        arguments: '--configuration Release --output $(Build.ArtifactStagingDirectory)'
+        zipAfterPublish: true
+
+    # Build DB Project (.sqlproj) to generate DACPAC
+    - task: VSBuild@1
+      displayName: 'Build SQL Project'
+      inputs:
+        solution: '**/*.sqlproj'
+        configuration: 'Release'
+
+    # Collect DACPAC for deployment
+    - task: CopyFiles@2
+      displayName: 'Artifact: Copy DACPAC'
+      inputs:
+        SourceFolder: '$(agent.builddirectory)'
+        Contents: '**/*.dacpac'
+        TargetFolder: '$(Build.ArtifactStagingDirectory)'
+        flattenFolders: true
+
+    - publish: $(Build.ArtifactStagingDirectory)
+      artifact: drop
