@@ -8,7 +8,7 @@ parameters:
 trigger: none # Set to none to allow manual branch selection on 'Run'
 
 pool:
-  vmImage: 'Default'
+  name: 'Default'
 
 variables:
   # Replace these with your actual names
