@@ -12,8 +12,8 @@ pool:
 
 variables:
   # Replace these with your actual names
-  azureServiceConnection: 'YourServiceConnectionName'
-  webAppName: 'personaldevservervd-app'
+  azureServiceConnection: 'AzureDevconnection'
+  webAppName: 'VDDemoWebAPI'
   sqlServerName: 'personaldevservervd.database.windows.net'
   databaseName: 'db-webapi-dev'
 
@@ -38,6 +38,14 @@ stages:
       inputs:
         solution: '**/*.sqlproj'
         configuration: 'Release'
+# --- ADDED TEST TASK HERE ---
+    - task: DotNetCoreCLI@2
+      displayName: 'Run Unit Tests'
+      inputs:
+        command: 'test'
+        projects: '**/*Tests/*.csproj' # Finds any project ending in 'Tests'
+        arguments: '--configuration Release'
+        publishTestResults: true 
 
     # Collect DACPAC for deployment
     - task: CopyFiles@2
@@ -50,3 +58,39 @@ stages:
 
     - publish: $(Build.ArtifactStagingDirectory)
       artifact: drop
+
+# --- STAGE 2: DEPLOY ---
+- stage: Deploy
+  dependsOn: Build
+# --- ADDED CONDITION HERE ---
+  condition: succeeded()
+  jobs:
+  - deployment: DeployApp
+    environment: 'Development'
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          # A. Deploy Web API
+          - task: AzureRmWebAppDeployment@4
+            inputs:
+              azureSubscription: $(azureServiceConnection)
+              appType: 'webApp'
+              WebAppName: $(webAppName)
+              Package: '$(Pipeline.Workspace)/drop/**/*.zip'
+
+          # B. Optional DB Deployment (Conditional)
+          - ${{ if eq(parameters.deployDb, true) }}:
+            - task: SqlAzureDacpacDeployment@1
+              displayName: 'Deploy DACPAC'
+              inputs:
+                azureSubscription: $(azureServiceConnection)
+                AuthenticationType: 'server'
+                ServerName: $(sqlServerName)
+                DatabaseName: $(databaseName)
+                SqlUsername: '$(SqlUser)' # Store in Library Variable Group
+                SqlPassword: '$(SqlPass)' # Store in Library Variable Group
+                deployType: 'DacpacTask'
+                DeploymentAction: 'Publish'
+                DacpacFile: '$(Pipeline.Workspace)/drop/*.dacpac'
+                IpDetectionMethod: 'AutoDetect' # Opens firewall automatically
